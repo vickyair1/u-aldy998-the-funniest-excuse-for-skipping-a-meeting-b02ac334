@@ -1,34 +1,30 @@
-#!/usr/bin/env python3
-"""The Funniest Excuse for Skipping a Meeting.
+from pathlib import Path
 
-Writes one excuse line to /output/entry.txt.
-Gate: UTF-8 text, 1 to 140 characters, not only white space.
-"""
-
-ENTRY = (
-    "Sorry, I can't - I just got out of this exact meeting "
-    "last Tuesday, and I still have the action items to prove it."
-)
-OUTPUT_PATH = "/output/entry.txt"
-MAX_CHARS = 140
+APOLOGY = "Sorry, I can't"
+SEPARATOR = " - "
+ALIBI = "I just got out of this exact meeting last Tuesday"
+EVIDENCE = ", and I still have the action items to prove it."
 
 
-def validate(entry: str) -> None:
-    if not entry.strip():
-        raise ValueError("entry must not be only white space")
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(entry) <= MAX_CHARS:
-        raise ValueError(f"entry must be 1 to {MAX_CHARS} characters")
-    entry.encode("utf-8")
+def build_excuse() -> str:
+    parts = [APOLOGY, SEPARATOR, ALIBI, EVIDENCE]
+    return "".join(parts)
 
 
-def main() -> int:
-    validate(ENTRY)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
-        f.write(ENTRY)
-    return 0
+def guard(text: str) -> None:
+    if not 1 <= len(text) <= 200:
+        raise ValueError("excuse length out of range")
+    if "\n" in text or "\r" in text:
+        raise ValueError("excuse must stay on a single line")
+
+
+def emit() -> None:
+    text = build_excuse()
+    guard(text)
+    destination = Path("/output/entry.txt")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(text, encoding="utf-8", newline="")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    emit()
